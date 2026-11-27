@@ -19,14 +19,15 @@ async function run(request: Extract<UpscaleWorkerRequest, { type: 'run' }>): Pro
   try {
     const image = await decodeImage(request.image)
     scope.postMessage({ type: 'progress', id, percent: 1 })
+    const method = request.options.method === 'pixel' ? 'pixel' : 'photo'
     const result = upscaleImageData(image.rgba, image.width, image.height, {
       scale: request.options.scale,
-      method: request.options.method,
+      method,
       detail: request.options.detail,
       // Encoding the result is the last few percent of the work.
       onProgress: (percent) => scope.postMessage({ type: 'progress', id, percent: Math.round(percent * 0.95) }),
     })
-    const encoded = await encodeResult(result.data, result.width, result.height, request.options.method ?? 'photo', request.options.maxBytes)
+    const encoded = await encodeResult(result.data, result.width, result.height, method, request.options.maxBytes)
     scope.postMessage({ type: 'progress', id, percent: 100 })
     scope.postMessage({ type: 'done', id, result: encoded })
   } catch (error) {

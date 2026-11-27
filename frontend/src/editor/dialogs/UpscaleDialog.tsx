@@ -15,15 +15,21 @@ const SCALES = [
   { value: '4', label: '4×' },
 ] as const
 
-/** Upscales the selected photo locally with the pure-code Lanczos resampler. */
+/** Upscales the selected photo locally with the pure-code resampler or in-browser AI model. */
 export function UpscaleDialog() {
   const editor = useEditor()
   const [source] = useState(() => editor.style.selectedImageSource())
   const [scaleId, setScaleId] = useState<'2' | '4'>('2')
+  const [method, setMethod] = useState<'photo' | 'ai'>('photo')
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
   const controller = useRef<AbortController | null>(null)
   const cancelButton = useRef<HTMLButtonElement>(null)
   const supported = isUpscaleSupported()
+
+  const methods = [
+    { value: 'photo' as const, label: t.dialog.upscaleStandard },
+    { value: 'ai' as const, label: t.dialog.upscaleAi },
+  ]
 
   useEffect(() => () => controller.current?.abort(), [])
 
@@ -39,8 +45,9 @@ export function UpscaleDialog() {
     // The Upscale button goes away while it runs: keep the keyboard on the dialog's Cancel.
     cancelButton.current?.focus()
     setStatus({ kind: 'running', percent: 0 })
+    const options = method === 'ai' ? { scale, method } : { scale }
     editor.style
-      .upscale({ scale }, (percent) => {
+      .upscale(options, (percent) => {
         if (!run.signal.aborted) setStatus({ kind: 'running', percent })
       }, run.signal)
       .then((applied) => {
@@ -107,6 +114,7 @@ export function UpscaleDialog() {
             </p>
           ) : null}
           <Segmented label={t.dialog.upscaleScale} value={scaleId} options={SCALES} onChange={(value) => setScaleId(value)} />
+          <Segmented label={t.dialog.upscaleMethod} value={method} options={methods} onChange={(value) => setMethod(value)} />
           <p className={styles.muted}>
             {t.dialog.upscaleTarget}: {target ? `${target.width} × ${target.height} px` : ''}
           </p>
@@ -116,7 +124,7 @@ export function UpscaleDialog() {
               {t.dialog.upscaleTooLarge}
             </p>
           ) : null}
-          <p className={styles.muted}>{t.dialog.upscaleNote}</p>
+          <p className={styles.muted}>{method === 'ai' ? t.dialog.upscaleAiNote : t.dialog.upscaleNote}</p>
           {status.kind === 'error' ? (
             <p role="alert" className={styles.error}>
               {status.message}

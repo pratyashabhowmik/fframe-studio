@@ -127,4 +127,13 @@ describe('UpscaleDialog', () => {
     expect(ctx.closeDialog).toHaveBeenCalledTimes(1)
     expect(ctx.toast).not.toHaveBeenCalled()
   })
+
+  it('passes method ai when AI Enhance mode is selected', async () => {
+    const ctx = setup(() => Promise.resolve(true))
+    engine = ctx.engine
+    await userEvent.click(screen.getByRole('radio', { name: t.dialog.upscaleAi }))
+    expect(screen.getByText(t.dialog.upscaleAiNote)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: t.dialog.upscaleButton }))
+    await waitFor(() => expect(ctx.upscale).toHaveBeenCalledWith({ scale: 2, method: 'ai' }, expect.any(Function), expect.any(AbortSignal)))
+  })
 })

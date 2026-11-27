@@ -14,7 +14,11 @@ function abortError(signal: AbortSignal): Error {
  * `encodeResult`). Aborting terminates the worker, which is the only way to interrupt a synchronous
  * pixel loop; no partial result is ever applied.
  */
-export function upscaleImage(image: Blob, options: UpscaleRequestOptions, onProgress?: UpscaleProgress, signal?: AbortSignal): Promise<Blob> {
+export async function upscaleImage(image: Blob, options: UpscaleRequestOptions, onProgress?: UpscaleProgress, signal?: AbortSignal): Promise<Blob> {
+  if (options.method === 'ai') {
+    const { upscaleImageAi } = await import('./aiClient')
+    return upscaleImageAi(image, options, onProgress, signal)
+  }
   if (signal?.aborted) return Promise.reject(abortError(signal))
   let worker: Worker
   try {

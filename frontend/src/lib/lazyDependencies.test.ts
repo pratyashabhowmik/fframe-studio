@@ -8,8 +8,13 @@ const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test
 
 /** Where each library may be imported statically (and why). */
 const STATIC_IMPORTS_ALLOWED_IN: Record<string, string[]> = {
-  // Everything below is reached only through `import('./bundled')` and the worker it starts.
-  'onnxruntime-web': ['/src/editor/engine/bgRemoval/session.ts', '/src/editor/engine/bgRemoval/bundled.ts'],
+  // Everything below is reached only through `import('./bundled')` or `import('./aiClient')` and the worker it starts.
+  'onnxruntime-web': [
+    '/src/editor/engine/bgRemoval/session.ts',
+    '/src/editor/engine/bgRemoval/bundled.ts',
+    '/src/editor/engine/upscale/aiSession.ts',
+    '/src/editor/engine/upscale/aiClient.ts',
+  ],
   // Behind `await import()` at the point of use.
   jspdf: [],
   fflate: [],

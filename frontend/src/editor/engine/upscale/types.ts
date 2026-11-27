@@ -6,7 +6,7 @@
  * luminance detail pass; there is no model, no network request and no third-party image library.
  */
 
-export type UpscaleMethod = 'photo' | 'pixel'
+export type UpscaleMethod = 'photo' | 'pixel' | 'ai'
 
 export interface Size {
   width: number
@@ -25,10 +25,12 @@ export interface CropRect {
 export interface UpscaleRequestOptions {
   /** Zoom factor; 2 means twice as wide and twice as tall. */
   scale: number
-  /** `photo` (Lanczos + detail) or `pixel` (nearest neighbour). */
+  /** `photo` (Lanczos + detail), `pixel` (nearest neighbour), or `ai` (in-browser ONNX super-resolution). */
   method?: UpscaleMethod
   /** Strength of the detail pass, 0..1. */
   detail?: number
+  /** Optional override URL for the ONNX super-resolution model when `method === 'ai'`. */
+  aiModelUrl?: string
   /** The largest encoded result the asset store accepts (PNG is used when it fits). */
   maxBytes?: number
 }
