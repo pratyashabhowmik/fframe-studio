@@ -197,3 +197,30 @@ def square_crop_webp(data: bytes, size: int = 512, quality: int = 85) -> bytes:
             return out.getvalue()
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise ImageError("Could not process the image.") from exc
+
+
+def maybe_convert_to_webp(
+    processed: ProcessedImage,
+    *,
+    min_bytes: int = 4096,
+    quality: int = 92,
+) -> ProcessedImage:
+    """Convert large PNG/JPEG uploads to high-quality WebP when doing so reduces size."""
+    if processed.ext not in ("png", "jpg") or len(processed.data) < min_bytes:
+        return processed
+    try:
+        with Image.open(BytesIO(processed.data)) as img, decode_slot(processed.width * processed.height):
+            has_alpha = "A" in img.getbands() or "transparency" in img.info
+            target_mode = "RGBA" if has_alpha else ("RGB" if img.mode not in ("RGB", "L") else img.mode)
+            encoded = img.convert(target_mode) if img.mode != target_mode else img
+            out = BytesIO()
+            options: dict = {"quality": quality, "method": 4}
+            if icc := img.info.get("icc_profile"):
+                options["icc_profile"] = icc
+            encoded.save(out, "WEBP", **options)
+            webp_data = out.getvalue()
+    except (UnidentifiedImageError, OSError, ValueError):
+        return processed
+    if len(webp_data) >= len(processed.data):
+        return processed
+    return ProcessedImage(webp_data, "image/webp", "webp", processed.width, processed.height)

@@ -78,6 +78,21 @@ class TestRasterUpload:
         with Image.open(Path(default_storage.path(asset.thumbnail.name))) as thumb:
             assert thumb.format == "WEBP" and max(thumb.size) == 480
 
+    def test_large_png_is_converted_to_smaller_webp(self, api):
+        img = Image.effect_noise((256, 256), 30).convert("RGBA")
+        buf = BytesIO()
+        img.save(buf, "PNG")
+        raw_png = buf.getvalue()
+        assert len(raw_png) > 4096
+
+        res = post(api, raw_png, "photo.png")
+        assert res.status_code == 201
+        body = res.json()
+        assert body["mime"] == "image/webp"
+        assert body["url"].endswith(".webp")
+        assert body["size_bytes"] < len(raw_png)
+        assert (body["width"], body["height"]) == (256, 256)
+
     @pytest.mark.parametrize(
         "payload",
         [

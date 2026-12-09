@@ -16,7 +16,7 @@ from django.db import transaction
 from django.db.models import Sum
 
 from apps.core import svg
-from apps.core.images import ImageBusy, ImageError, make_thumbnail, process_image_upload
+from apps.core.images import ImageBusy, ImageError, make_thumbnail, maybe_convert_to_webp, process_image_upload
 
 from . import video, video_jobs
 from .audio import AudioError, looks_like_audio, parse_audio
@@ -158,7 +158,9 @@ def _prepare_svg(data: bytes) -> PreparedFile:
 
 def _prepare_raster(data: bytes) -> PreparedFile:
     try:
-        processed = process_image_upload(BytesIO(data), max_bytes=settings.MAX_UPLOAD_BYTES)
+        processed = maybe_convert_to_webp(
+            process_image_upload(BytesIO(data), max_bytes=settings.MAX_UPLOAD_BYTES)
+        )
     except ImageBusy as exc:
         raise ServerBusy() from exc
     except ImageError as exc:
