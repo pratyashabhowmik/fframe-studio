@@ -1,7 +1,15 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|icons/|models/|.*\\..*).*)",
+      "source": "/api/:path*",
+      "destination": "https://fframe.130.210.88.195.sslip.io/api/:path*"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "https://fframe.130.210.88.195.sslip.io/media/:path*"
+    },
+    {
+      "source": "/((?!api/|media/|assets/|icons/|models/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]

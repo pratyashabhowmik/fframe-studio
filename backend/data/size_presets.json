@@ -6508,6 +6508,21 @@
               }
             },
             {
+              "slug": "blog-cover-image",
+              "label": "Blog Cover Image",
+              "width": 1920,
+              "height": 1080,
+              "unit": "px",
+              "icon": "rectangle-horizontal",
+              "tags": [
+                "16:9",
+                "blog",
+                "editorial",
+                "cover"
+              ],
+              "is_quick": true
+            },
+            {
               "slug": "website-blog-featured",
               "label": "Website Blog featured image",
               "width": 1200,
